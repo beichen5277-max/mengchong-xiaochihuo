@@ -11,7 +11,7 @@ export function TypingArea({ currentStep, charIndex, lastCorrect, isMyanmar = fa
       className="flex flex-wrap justify-center gap-1 rounded-2xl bg-white p-6 shadow-inner text-3xl font-bold min-h-[80px]"
       style={{ fontFamily: isMyanmar ? "'Noto Sans Myanmar', sans-serif" : undefined }}
       aria-live="polite"
-      aria-label="Text to type"
+      aria-label="要输入的内容"
     >
       {currentStep.split('').map((ch, i) => {
         let colorClass = 'text-gray-300';

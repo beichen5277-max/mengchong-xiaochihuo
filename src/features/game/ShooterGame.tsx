@@ -2,10 +2,6 @@
 // Bright sky theme: bunny hero zaps falling monsters with typed words.
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useLayoutContext } from '@/app/contexts';
-import { EN_LESSONS } from '@/lib/lessons/en-lessons';
-import { MYANMAR3_LESSONS } from '@/lib/lessons/myanmar3-lessons';
-import type { LayoutId } from '@/types';
 
 // ─── Monster definitions ──────────────────────────────────────────────────────
 const MONSTERS = [
@@ -18,7 +14,12 @@ const MONSTERS = [
   { emoji: '🦋', bg: 'bg-orange-400', ring: 'ring-orange-200' },
 ];
 
-const CHEER_MESSAGES = ['Great! 🎉', 'Wow! ⭐', 'Amazing! 🌟', 'Super! 💫', 'Nice! 🔥', 'Cool! 🌈'];
+const CHEER_MESSAGES = ['真棒！🎉', '好快！⭐', '太厉害了！🌟', '继续！💫', '漂亮！🔥', '答对啦！🌈'];
+const CHILD_WORD_POOL = [
+  'cat', 'dog', 'sun', 'book', 'pen', 'red', 'blue', 'star',
+  'tree', 'fish', 'run', 'sit', 'milk', 'cake', 'apple', 'bird',
+  'home', 'game', 'desk', 'chair', 'food',
+];
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const MAX_LIVES = 3;
@@ -49,18 +50,8 @@ interface FloatText {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function buildWordPool(layoutId: LayoutId): string[] {
-  const lessons = layoutId === 'en' ? EN_LESSONS : MYANMAR3_LESSONS;
-  const words: string[] = [];
-  for (const lesson of lessons) {
-    for (const step of lesson.steps) {
-      for (const w of step.chars.split(/\s+/)) {
-        const clean = w.replace(/[.,!?]/g, '').trim();
-        if (clean.length >= 2 && clean.length <= 8) words.push(clean);
-      }
-    }
-  }
-  return [...new Set(words)];
+function buildWordPool(): string[] {
+  return CHILD_WORD_POOL;
 }
 
 // Decorative drifting cloud (purely visual, no interaction)
@@ -81,7 +72,6 @@ let _floatId = 1;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export function ShooterGame() {
-  const { layoutId } = useLayoutContext();
   const navigate = useNavigate();
 
   const wordPool = useRef<string[]>([]);
@@ -110,7 +100,7 @@ export function ShooterGame() {
 
   // Keep wordsRef in sync so handleInput can read latest without stale closure
   useEffect(() => { wordsRef.current = words; }, [words]);
-  useEffect(() => { wordPool.current = buildWordPool(layoutId); }, [layoutId]);
+  useEffect(() => { wordPool.current = buildWordPool(); }, []);
 
   const stopTimers = useCallback(() => {
     if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }
@@ -242,7 +232,6 @@ export function ShooterGame() {
     }, 380);
   }, []);
 
-  const isMyanmar = layoutId === 'myanmar3';
   const level = Math.floor(destroyedRef.current / 5) + 1;
   const happyEnding = score >= 50;
 
@@ -253,17 +242,17 @@ export function ShooterGame() {
         <button
           onClick={() => { stopTimers(); navigate('/home'); }}
           className="text-sky-600 hover:text-sky-900 font-bold text-sm transition-colors"
-          aria-label="Back to home"
+          aria-label="返回首页"
         >
-          ← Home
+          ← 返回
         </button>
-        <div className="font-black text-2xl text-sky-700 tracking-wide">🐰 Word Zapper</div>
+        <div className="font-black text-2xl text-sky-700 tracking-wide">🐰 打字消消乐</div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-yellow-100 rounded-full px-3 py-0.5 border border-yellow-300">
             <span className="text-xl">⭐</span>
             <span className="font-black text-yellow-700 text-xl">{score}</span>
           </div>
-          <div className="flex gap-0.5" aria-label={`${lives} lives remaining`}>
+          <div className="flex gap-0.5" aria-label={`还剩 ${lives} 次机会`}>
             {Array.from({ length: MAX_LIVES }).map((_, i) => (
               <span key={i} className={`text-xl transition-all duration-300 ${i < lives ? 'opacity-100' : 'opacity-20 grayscale'}`}>
                 🥕
@@ -290,7 +279,7 @@ export function ShooterGame() {
           {/* Level badge */}
           {phase === 'running' && (
             <div className="absolute top-3 right-3 bg-white/80 rounded-full px-3 py-1 text-sm font-black text-sky-600 border border-sky-200">
-              Lvl {level}
+              第 {level} 关
             </div>
           )}
 
@@ -298,7 +287,7 @@ export function ShooterGame() {
           {comboVisible && (
             <div className="absolute top-1/4 left-1/2 -translate-x-1/2 z-20 pointer-events-none animate-bounce-in">
               <div className="bg-orange-400 text-white font-black text-xl px-6 py-2 rounded-full shadow-lg border-2 border-orange-200 whitespace-nowrap">
-                🔥 Combo ×{streak}!
+                🔥 连击 ×{streak}!
               </div>
             </div>
           )}
@@ -326,7 +315,6 @@ export function ShooterGame() {
                     className={`mt-1 px-3 py-1 rounded-full text-base font-black text-white shadow-md ${monster.bg} ${
                       isTargeted ? `ring-2 ${monster.ring} scale-110` : ''
                     }`}
-                    style={{ fontFamily: isMyanmar ? "'Noto Sans Myanmar', sans-serif" : undefined }}
                   >
                     {isTargeted ? (
                       <>
@@ -371,7 +359,7 @@ export function ShooterGame() {
               className="absolute font-black text-red-600 text-base animate-miss-flash pointer-events-none z-20"
               style={{ left: `${missPos.x}%`, bottom: GROUND_H + 4 }}
             >
-              Miss! 💨
+              漏掉了！💨
             </div>
           )}
 
@@ -386,19 +374,19 @@ export function ShooterGame() {
                 <span className="animate-bounce" style={{ animationDelay: '0.3s' }}>🦕</span>
               </div>
               <div className="text-center px-6">
-                <p className="font-black text-sky-700 text-2xl">Monsters are stealing words!</p>
-                <p className="text-sky-600 text-base mt-1">Type the word on each monster to zap it! 🌟</p>
+                <p className="font-black text-sky-700 text-2xl">小怪物带着单词来了！</p>
+                <p className="text-sky-600 text-base mt-1">输入它身上的单词，把它消掉。🌟</p>
               </div>
               <button
                 onClick={startGame}
                 className="rounded-full bg-gradient-to-r from-green-400 to-emerald-500 px-10 py-4 text-xl font-black text-white shadow-lg hover:scale-110 active:scale-95 transition-transform animate-bounce-in border-2 border-green-200"
               >
-                Play! 🚀
+                开始！🚀
               </button>
               <div className="flex gap-3 text-sm text-sky-500">
-                <span>🥕 ×3 lives</span><span>•</span>
-                <span>🔥 combos</span><span>•</span>
-                <span>⭐ score</span>
+                <span>🥕 3 次机会</span><span>•</span>
+                <span>🔥 连击</span><span>•</span>
+                <span>⭐ 分数</span>
               </div>
             </div>
           )}
@@ -408,20 +396,20 @@ export function ShooterGame() {
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-sky-50/90 rounded-3xl z-30">
               <div className="text-6xl select-none">{happyEnding ? '🎉' : '😢'}</div>
               <div className="font-black text-3xl text-sky-800">
-                {happyEnding ? 'Amazing job!' : 'Try again!'}
+                {happyEnding ? '太棒了！' : '再试一次！'}
               </div>
               <div className="grid grid-cols-3 gap-3 text-center bg-white/70 rounded-2xl px-6 py-3 border border-sky-200 shadow">
                 <div>
                   <div className="text-3xl font-black text-yellow-500">⭐ {score}</div>
-                  <div className="text-sm text-sky-600 font-semibold">Score</div>
+                  <div className="text-sm text-sky-600 font-semibold">分数</div>
                 </div>
                 <div>
                   <div className="text-3xl font-black text-emerald-500">{wordsDestroyed}</div>
-                  <div className="text-sm text-sky-600 font-semibold">Zapped</div>
+                  <div className="text-sm text-sky-600 font-semibold">消掉</div>
                 </div>
                 <div>
                   <div className="text-3xl font-black text-orange-500">🔥 {bestCombo}</div>
-                  <div className="text-sm text-sky-600 font-semibold">Best Combo</div>
+                  <div className="text-sm text-sky-600 font-semibold">最佳连击</div>
                 </div>
               </div>
               <div className="flex gap-3 mt-1">
@@ -429,13 +417,13 @@ export function ShooterGame() {
                   onClick={startGame}
                   className="rounded-full bg-gradient-to-r from-green-400 to-emerald-500 px-7 py-3 text-xl font-black text-white shadow-lg hover:scale-105 active:scale-95 transition-transform border-2 border-green-200"
                 >
-                  Play Again! 🚀
+                  再玩一次！🚀
                 </button>
                 <button
                   onClick={() => navigate('/home')}
                   className="rounded-full border-2 border-sky-400 text-sky-600 px-5 py-3 text-xl font-bold hover:bg-sky-100 transition-colors"
                 >
-                  Home
+                  首页
                 </button>
               </div>
             </div>
@@ -449,16 +437,15 @@ export function ShooterGame() {
               ref={inputRef}
               value={typed}
               onChange={handleInput}
-              placeholder="Type the monster's word…"
+              placeholder="输入小怪物身上的单词..."
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
               spellCheck={false}
-              aria-label="Type a falling word to zap the monster"
+              aria-label="输入掉落单词来消掉小怪物"
               className="w-full rounded-2xl bg-white border-2 border-sky-300 px-6 py-4 text-2xl text-center text-sky-900 placeholder-sky-300 focus:border-emerald-400 focus:outline-none transition-colors shadow font-semibold"
-              style={{ fontFamily: isMyanmar ? "'Noto Sans Myanmar', sans-serif" : undefined }}
             />
-            <p className="text-sky-400 text-xs">Type the exact word on a monster to zap it!</p>
+            <p className="text-sky-400 text-xs">准确输入小怪物身上的单词，就能把它消掉。</p>
           </div>
         )}
       </main>

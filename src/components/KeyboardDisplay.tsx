@@ -65,7 +65,7 @@ export function KeyboardDisplay({ layout, highlightCode, useMyanmar = false }: K
       ref={containerRef}
       className="select-none w-full overflow-hidden"
       role="img"
-      aria-label={`${layout.name} keyboard`}
+      aria-label={`${layout.name} 键盘`}
       style={{ height: scaledHeight }}
     >
       <div
@@ -84,7 +84,7 @@ export function KeyboardDisplay({ layout, highlightCode, useMyanmar = false }: K
               return (
                 <div
                   key={key.code}
-                  aria-label={`${key.label} key`}
+                  aria-label={`${key.label} 键`}
                   className={[
                     'flex items-center justify-center rounded-lg border-2 text-sm font-bold transition-all duration-150 flex-shrink-0',
                     key.isSpecial

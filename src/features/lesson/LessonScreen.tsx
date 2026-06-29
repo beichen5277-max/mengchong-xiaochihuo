@@ -9,7 +9,6 @@ import { TypingArea } from '@/components/TypingArea';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ScoreDisplay } from '@/components/ScoreDisplay';
 import { CelebrationOverlay } from '@/components/CelebrationOverlay';
-import { Mascot } from '@/components/Mascot';
 import { EN_QWERTY_LAYOUT } from '@/lib/keyboards/en-qwerty';
 import { MYANMAR3_LAYOUT } from '@/lib/keyboards/myanmar3';
 import { EN_LESSONS } from '@/lib/lessons/en-lessons';
@@ -85,14 +84,13 @@ export function LessonScreen() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-500 mb-4">Lesson not found.</p>
-          <button onClick={() => navigate('/home')} className="text-purple-500 font-bold">← Go home</button>
+          <p className="text-gray-500 mb-4">没有找到这个课程。</p>
+          <button onClick={() => navigate('/home')} className="text-purple-500 font-bold">← 返回首页</button>
         </div>
       </div>
     );
   }
 
-  const mascotMood = lessonState.isComplete ? 'happy' : lessonState.lastCorrect === false ? 'sad' : 'idle';
   const stars = computeStars(score.accuracy, score.wpm);
 
   return (
@@ -100,7 +98,7 @@ export function LessonScreen() {
       {/* Header */}
       <header className="flex items-center justify-between p-4 bg-white/80 shadow-sm backdrop-blur-sm">
         <button onClick={() => navigate('/home')} className="text-gray-500 hover:text-gray-700 font-bold">
-          ← Back
+          ← 返回
         </button>
         <div className="flex flex-col items-center">
           <div className="font-black text-gray-800">{lesson.title}</div>
@@ -111,13 +109,9 @@ export function LessonScreen() {
         <ScoreDisplay wpm={score.wpm} accuracy={score.accuracy} />
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center gap-6 p-4 max-w-3xl mx-auto w-full">
-        {/* Mascot */}
-        <Mascot mood={mascotMood} size={80} />
-
-        {/* Progress */}
-        <div className="w-full">
-          <ProgressBar completed={lessonState.completedChars} total={lessonState.totalChars} />
+      <main className="flex-1 flex flex-col items-center justify-center gap-5 p-4 max-w-3xl mx-auto w-full">
+        <div className="text-7xl leading-none drop-shadow-md select-none" aria-label="当前头像">
+          {activeProfile?.avatar ?? '🐱'}
         </div>
 
         {/* Step hint */}
@@ -135,10 +129,15 @@ export function LessonScreen() {
           />
         </div>
 
+        {/* Progress */}
+        <div className="w-full">
+          <ProgressBar completed={lessonState.completedChars} total={lessonState.totalChars} />
+        </div>
+
         {/* Hidden input to capture keystrokes */}
         <input
           ref={inputRef}
-          aria-label="Type here"
+          aria-label="在这里输入"
           className="opacity-0 absolute pointer-events-none w-0 h-0"
           onInput={handleInput}
           onKeyDown={handleKeyDown}
@@ -153,7 +152,7 @@ export function LessonScreen() {
           onClick={() => inputRef.current?.focus()}
           className="text-xs text-gray-400 hover:text-gray-600"
         >
-          Tap here to type →
+          点这里开始输入 →
         </button>
 
         {/* Keyboard Display */}

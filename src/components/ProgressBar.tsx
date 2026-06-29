@@ -8,7 +8,7 @@ export function ProgressBar({ completed, total }: ProgressBarProps) {
   return (
     <div className="w-full" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className="mb-1 flex justify-between text-sm font-semibold text-gray-600">
-        <span>Progress</span>
+        <span>进度</span>
         <span>{pct}%</span>
       </div>
       <div className="h-4 w-full overflow-hidden rounded-full bg-gray-200">

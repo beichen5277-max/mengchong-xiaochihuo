@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ProfileProvider, LayoutProvider, useProfileContext } from '@/app/contexts';
 import { ProfileScreen } from '@/features/profile/ProfileScreen';
 import { HomeScreen } from '@/features/lesson/HomeScreen';
@@ -30,10 +30,10 @@ function AppRoutes() {
 
 export function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <ProfileProvider>
         <AppRoutes />
       </ProfileProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

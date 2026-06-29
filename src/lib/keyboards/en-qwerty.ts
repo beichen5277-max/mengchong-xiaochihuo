@@ -71,7 +71,7 @@ const row4: KeyDef[] = [
 
 export const EN_QWERTY_LAYOUT: KeyboardLayout = {
   id: 'en',
-  name: 'US English (QWERTY)',
+  name: '英文键盘 / 拼音键盘',
   keys: [...row0, ...row1, ...row2, ...row3, ...row4],
 };
 

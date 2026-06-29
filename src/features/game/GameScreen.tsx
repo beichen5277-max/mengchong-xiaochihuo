@@ -1,26 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useLayoutContext } from '@/app/contexts';
 import { Mascot } from '@/components/Mascot';
 import { ScoreDisplay } from '@/components/ScoreDisplay';
 import { useScoring } from '@/hooks/useScoring';
-import { EN_LESSONS } from '@/lib/lessons/en-lessons';
-import { MYANMAR3_LESSONS } from '@/lib/lessons/myanmar3-lessons';
 
-// Collect all words from lessons
-function getWordPool(layoutId: 'en' | 'myanmar3'): string[] {
-  const lessons = layoutId === 'en' ? EN_LESSONS : MYANMAR3_LESSONS;
-  const words: string[] = [];
-  for (const lesson of lessons) {
-    for (const step of lesson.steps) {
-      for (const w of step.chars.split(/\s+/)) {
-        const clean = w.replace(/[.,!?]/g, '').trim();
-        if (clean.length >= 2 && clean.length <= 8) words.push(clean);
-      }
-    }
-  }
-  return [...new Set(words)];
-}
+const CHILD_WORD_POOL = [
+  'cat', 'dog', 'sun', 'book', 'pen', 'red', 'blue', 'star',
+  'tree', 'fish', 'run', 'sit', 'milk', 'cake', 'apple', 'bird',
+  'home', 'game', 'desk', 'chair', 'food',
+];
 
 function pickRandom<T>(arr: T[], n: number): T[] {
   const copy = [...arr];
@@ -35,11 +23,10 @@ function pickRandom<T>(arr: T[], n: number): T[] {
 const GAME_DURATION = 60; // seconds
 
 export function GameScreen() {
-  const { layoutId } = useLayoutContext();
   const navigate = useNavigate();
   const { score, recordKeystroke, reset: resetScore } = useScoring();
 
-  const wordPool = getWordPool(layoutId);
+  const wordPool = CHILD_WORD_POOL;
   const [targetWord, setTargetWord] = useState<string>(() => pickRandom(wordPool, 1)[0] ?? '');
   const [choices, setChoices] = useState<string[]>([]);
   const [typed, setTyped] = useState('');
@@ -61,7 +48,7 @@ export function GameScreen() {
 
   useEffect(() => {
     nextWord();
-  }, [layoutId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Countdown timer
   useEffect(() => {
@@ -107,15 +94,13 @@ export function GameScreen() {
     }
   };
 
-  const isMyanmar = layoutId === 'myanmar3';
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-pink-50 to-purple-50 flex flex-col">
       <header className="flex items-center justify-between p-4 bg-white/80 shadow-sm backdrop-blur-sm">
         <button onClick={() => navigate('/home')} className="text-gray-500 hover:text-gray-700 font-bold">
-          ← Back
+          ← 返回
         </button>
-        <div className="font-black text-gray-800 text-lg">🎮 Word Match</div>
+        <div className="font-black text-gray-800 text-lg">🎮 找单词</div>
         <ScoreDisplay wpm={score.wpm} accuracy={score.accuracy} />
       </header>
 
@@ -124,16 +109,16 @@ export function GameScreen() {
           <div className="flex flex-col items-center gap-6">
             <Mascot mood="idle" size={120} />
             <p className="text-gray-600 text-center text-lg font-bold">
-              Type the word shown, or tap the matching word!
+              输入屏幕上的单词，也可以点选正确答案。
             </p>
             <p className="text-gray-500 text-center text-sm">
-              You have {GAME_DURATION} seconds. Go as fast as you can!
+              你有 {GAME_DURATION} 秒，试试看能答对多少个。
             </p>
             <button
               onClick={startGame}
               className="rounded-full bg-gradient-to-r from-orange-400 to-pink-500 px-10 py-4 text-xl font-black text-white shadow-lg hover:scale-105 active:scale-95 transition-transform"
             >
-              Start! 🚀
+              开始！🚀
             </button>
           </div>
         )}
@@ -147,10 +132,9 @@ export function GameScreen() {
 
             {/* Target word */}
             <div className="w-full rounded-3xl bg-white shadow-xl p-6 flex flex-col items-center gap-4">
-              <p className="text-gray-500 text-sm font-semibold uppercase">Type this word:</p>
+              <p className="text-gray-500 text-sm font-semibold">输入这个词：</p>
               <div
                 className={`text-4xl font-black tracking-wide ${feedback === 'correct' ? 'text-green-500' : feedback === 'wrong' ? 'text-red-400' : 'text-gray-800'}`}
-                style={{ fontFamily: isMyanmar ? "'Noto Sans Myanmar', sans-serif" : undefined }}
               >
                 {targetWord}
               </div>
@@ -160,12 +144,11 @@ export function GameScreen() {
                 ref={inputRef}
                 value={typed}
                 onChange={handleTypedInput}
-                placeholder="Type here..."
+                placeholder="在这里输入..."
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
                 className="w-full rounded-xl border-2 border-purple-200 px-4 py-2 text-xl text-center focus:border-purple-500 focus:outline-none"
-                style={{ fontFamily: isMyanmar ? "'Noto Sans Myanmar', sans-serif" : undefined }}
               />
             </div>
 
@@ -176,7 +159,6 @@ export function GameScreen() {
                   key={word}
                   onClick={() => handleChoice(word)}
                   className="rounded-2xl bg-white hover:bg-purple-50 border-2 border-purple-200 hover:border-purple-400 py-4 text-xl font-bold text-gray-800 transition-all hover:scale-105 active:scale-95 shadow"
-                  style={{ fontFamily: isMyanmar ? "'Noto Sans Myanmar', sans-serif" : undefined }}
                 >
                   {word}
                 </button>
@@ -188,23 +170,23 @@ export function GameScreen() {
         {isOver && (
           <div className="flex flex-col items-center gap-6">
             <Mascot mood="happy" size={120} />
-            <h2 className="text-3xl font-black text-gray-800">Time's up!</h2>
+            <h2 className="text-3xl font-black text-gray-800">时间到！</h2>
             <div className="bg-white rounded-3xl shadow-xl px-10 py-6 flex flex-col items-center gap-2">
-              <div className="text-5xl font-black text-blue-600">{score.wpm} <span className="text-xl text-gray-500">WPM</span></div>
-              <div className="text-2xl font-black text-purple-600">{score.accuracy}% <span className="text-sm text-gray-500">accuracy</span></div>
+              <div className="text-5xl font-black text-blue-600">{score.wpm} <span className="text-xl text-gray-500">速度</span></div>
+              <div className="text-2xl font-black text-purple-600">{score.accuracy}% <span className="text-sm text-gray-500">准确率</span></div>
             </div>
             <div className="flex gap-4">
               <button
                 onClick={startGame}
                 className="rounded-full bg-gradient-to-r from-orange-400 to-pink-500 px-8 py-3 text-lg font-black text-white shadow hover:scale-105 active:scale-95 transition-transform"
               >
-                Play Again!
+                再玩一次
               </button>
               <button
                 onClick={() => navigate('/home')}
                 className="rounded-full border-2 border-purple-400 text-purple-600 px-8 py-3 text-lg font-bold hover:bg-purple-50 transition-colors"
               >
-                Home
+                回首页
               </button>
             </div>
           </div>

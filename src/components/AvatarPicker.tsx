@@ -7,13 +7,13 @@ interface AvatarPickerProps {
 
 export function AvatarPicker({ selected, onSelect }: AvatarPickerProps) {
   return (
-    <div className="grid grid-cols-6 gap-2" role="group" aria-label="Choose your avatar">
+    <div className="grid grid-cols-6 gap-2" role="group" aria-label="选择头像">
       {AVATARS.map((emoji) => (
         <button
           key={emoji}
           onClick={() => onSelect(emoji)}
           aria-pressed={emoji === selected}
-          aria-label={`Avatar ${emoji}`}
+          aria-label={`头像 ${emoji}`}
           className={[
             'flex h-12 w-12 items-center justify-center rounded-2xl text-2xl transition-all',
             emoji === selected

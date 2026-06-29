@@ -1,29 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useProfileContext, useLayoutContext } from '@/app/contexts';
+import { useProfileContext } from '@/app/contexts';
 import { Mascot } from '@/components/Mascot';
 import { EN_LESSONS } from '@/lib/lessons/en-lessons';
-import { MYANMAR3_LESSONS } from '@/lib/lessons/myanmar3-lessons';
 import type { LessonDefinition } from '@/types';
 
 const CATEGORY_LABELS: Record<string, string> = {
-  'home-row': '🏠 Home Row',
-  'top-row': '⬆️ Top Row',
-  'bottom-row': '⬇️ Bottom Row',
-  'numbers': '🔢 Numbers',
-  'words': '📝 Words',
-  'sentences': '💬 Sentences',
-  'myanmar-consonants': '🔤 ဗျည်းများ',
-  'myanmar-vowels': '🔡 သရများ',
-  'myanmar-words': '📖 စကားလုံးများ',
+  'home-row': '🏠 基础键位',
+  'top-row': '⬆️ 上排字母',
+  'bottom-row': '⬇️ 下排字母',
+  'numbers': '🔢 数字练习',
+  'words': '📝 单词练习',
+  'sentences': '💬 短句练习',
 };
 
 export function HomeScreen() {
-  const { activeProfile, updateLayoutPreference, logout } = useProfileContext();
-  const { layoutId, setLayoutId } = useLayoutContext();
+  const { activeProfile, logout } = useProfileContext();
   const navigate = useNavigate();
 
-  const lessons = layoutId === 'en' ? EN_LESSONS : MYANMAR3_LESSONS;
+  const lessons = EN_LESSONS;
 
   const categories = Array.from(new Set(lessons.map((l) => l.category)));
 
@@ -31,11 +26,6 @@ export function HomeScreen() {
 
   const handleLessonClick = (lesson: LessonDefinition) => {
     navigate(`/lesson/${lesson.id}`);
-  };
-
-  const handleLayoutToggle = (id: 'en' | 'myanmar3') => {
-    setLayoutId(id);
-    updateLayoutPreference(id);
   };
 
   const getBestStars = (lessonId: string): number => {
@@ -50,32 +40,16 @@ export function HomeScreen() {
         <div className="flex items-center gap-2">
           <Mascot mood="idle" size={48} />
           <div>
-            <div className="font-black text-purple-700 text-lg">Typing Zoo</div>
+            <div className="font-black text-purple-700 text-lg">萌宠小吃货</div>
             <div className="text-xs text-gray-500">{activeProfile?.avatar} {activeProfile?.name}</div>
           </div>
         </div>
 
-        {/* Layout Toggle */}
         <div className="flex items-center gap-2">
-          <div className="flex rounded-full bg-gray-100 p-1 gap-1">
-            <button
-              onClick={() => handleLayoutToggle('en')}
-              className={`px-4 py-1 rounded-full text-sm font-bold transition-all ${layoutId === 'en' ? 'bg-purple-500 text-white shadow' : 'text-gray-500 hover:text-gray-700'}`}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => handleLayoutToggle('myanmar3')}
-              className={`px-4 py-1 rounded-full text-sm font-bold transition-all ${layoutId === 'myanmar3' ? 'bg-purple-500 text-white shadow' : 'text-gray-500 hover:text-gray-700'}`}
-              style={{ fontFamily: "'Noto Sans Myanmar', sans-serif" }}
-            >
-              မြ
-            </button>
-          </div>
           <button
             onClick={logout}
             className="text-gray-400 hover:text-gray-600 text-sm px-2"
-            aria-label="Logout"
+            aria-label="退出当前玩家"
           >
             👋
           </button>
@@ -85,8 +59,8 @@ export function HomeScreen() {
       <main className="max-w-2xl mx-auto p-4 flex flex-col gap-4">
         {/* App description banner */}
         <div className="rounded-2xl bg-white/80 border border-purple-100 shadow-sm px-5 py-4 text-center">
-          <p className="font-black text-purple-700 text-base">🐾 Typing Zoo — Free Typing Tutor for Kids</p>
-          <p className="text-gray-500 text-xs mt-1">Learn to type in English &amp; Myanmar through fun lessons and games. Designed &amp; developed by <span className="font-semibold text-purple-500">Transtak Pte Ltd</span> — 100% free, forever.</p>
+          <p className="font-black text-purple-700 text-base">🐾 萌宠小吃货</p>
+          <p className="text-gray-500 text-xs mt-1">练英文键盘和简单单词。每天一点点，手指会越来越熟。</p>
         </div>
         {/* Game Mode Buttons */}
         <div className="grid grid-cols-2 gap-3">
@@ -95,14 +69,14 @@ export function HomeScreen() {
             className="rounded-3xl bg-gradient-to-r from-orange-400 to-pink-500 p-4 text-white font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition-transform flex flex-col items-center gap-1"
           >
             <span className="text-2xl">🎮</span>
-            Word Match
+            找单词
           </button>
           <button
             onClick={() => navigate('/game/shooter')}
             className="rounded-3xl bg-gradient-to-r from-indigo-500 to-purple-600 p-4 text-white font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition-transform flex flex-col items-center gap-1"
           >
             <span className="text-2xl">🔫</span>
-            Word Shooter
+            打字消消乐
           </button>
         </div>
 
